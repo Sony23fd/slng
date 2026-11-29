@@ -343,7 +343,7 @@ async function main() {
     // 7. Ханын календарь
     else if (type === 7) {
       orderData.product_name = "Ханын календарь";
-      orderData.category = "Календарь";
+      orderData.category = "Календар";
       orderData.size = "A3";
       orderData.binding_type = "Пүрштэй";
       
@@ -386,7 +386,7 @@ async function main() {
     // 8. А5 Календарь (Ширээний)
     else if (type === 8) {
       orderData.product_name = "А5 Ширээний календарь";
-      orderData.category = "Календарь";
+      orderData.category = "Календар";
       orderData.size = "A5";
       orderData.binding_type = "Пүрштэй";
       
@@ -436,7 +436,7 @@ async function main() {
     // 9. В5 Календарь (Ширээний)
     else {
       orderData.product_name = "В5 Ширээний календарь";
-      orderData.category = "Календарь";
+      orderData.category = "Календар";
       orderData.size = "B5";
       orderData.binding_type = "Пүрштэй";
       

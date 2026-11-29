@@ -869,7 +869,7 @@ const standardTemplates = [
     }
   },
   {
-      "template_name": "Ширээний Календарь А5 (26 нүүр, Спираль, Картон суурьтай)",
+      "template_name": "Ширээний Календар А5 (26 нүүр, Спираль, Картон суурьтай)",
       "category": "Календар",
       "binding_type": "Спираль",
       "size": "A5",
@@ -1069,7 +1069,7 @@ const standardTemplates = [
       }
   },
   {
-      "template_name": "Ширээний Календарь B5 (26 нүүр, Спираль, Картон суурьтай)",
+      "template_name": "Ширээний Календар B5 (26 нүүр, Спираль, Картон суурьтай)",
       "category": "Календар",
       "binding_type": "Спираль",
       "size": "B5",
@@ -1269,7 +1269,7 @@ const standardTemplates = [
       }
   },
   {
-    "template_name": "Ханын Календарь А2 (7 хуудас / 14 нүүр, Спираль үдээстэй)",
+    "template_name": "Ханын Календар А2 (7 хуудас / 14 нүүр, Спираль үдээстэй)",
     "category": "Календар",
     "binding_type": "Спираль",
     "size": "A2",
@@ -3044,7 +3044,7 @@ const standardTemplates = [
   },
   {
     "template_name": "Албан бланк А4 (Офсет 80гр, 4+0 өнгөт, 1000ш)",
-    "category": "Бланк",
+    "category": "Албан бланк",
     "binding_type": "Бусад",
     "size": "A4",
     "cover_color": "4+0",

@@ -29,7 +29,7 @@ const ALL_PRODUCT_CATEGORIES = [
     default_materials: ['Шохойтой цаас 200гр A0 (889x1194)']
   },
   {
-    name: 'Календарь',
+    name: 'Календар',
     calc_mode: 'BOOK_MODE',
     has_cover: true,
     has_inner: true,
@@ -65,7 +65,7 @@ const ALL_PRODUCT_CATEGORIES = [
     default_materials: ['Хайрцагны картон 350гр B1 (787x1092)', 'Бүрэлт (Матт)']
   },
   {
-    name: 'Түргэн хэвлэл Konica',
+    name: 'Түргэн хэвлэл',
     calc_mode: 'STANDARD_MODE',
     has_cover: false,
     has_inner: true,

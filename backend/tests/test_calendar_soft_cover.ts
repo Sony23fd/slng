@@ -5,7 +5,7 @@ async function testCalendarSoftCover() {
 
   // 1. Check templates in database
   const t1 = await prisma.producttemplate.findFirst({
-    where: { template_name: 'Ширээний календарь А5 (Зөөлөн суурьтай 300гр, 26 нүүр, Спираль)' }
+    where: { template_name: 'Ширээний календар А5 (Зөөлөн суурьтай 300гр, 26 нүүр, Спираль)' }
   });
   console.log('[1] Template 1 (Ширээний зөөлөн суурьтай):', t1 ? 'FOUND' : 'MISSING');
   if (t1) {
@@ -31,7 +31,7 @@ async function testCalendarSoftCover() {
 
   // 2. Check Template 2
   const t2 = await prisma.producttemplate.findFirst({
-    where: { template_name: 'Ханын календарь А3 (13 нүүр, 250гр матт, Спираль үдээстэй, Зөөлөн)' }
+    where: { template_name: 'Ханын календар А3 (13 нүүр, 250гр матт, Спираль үдээстэй, Зөөлөн)' }
   });
   console.log('\n[2] Template 2 (Ханын зөөлөн календарь):', t2 ? 'FOUND' : 'MISSING');
   if (t2) {

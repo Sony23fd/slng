@@ -34,8 +34,8 @@ async function seedSoftCalendar() {
     console.log('Created Нуруу 7/16 0.5 in masterprice');
   }
 
-  // 2. Seed Template 1: Ширээний календарь А5 (Зөөлөн суурьтай 300гр, 26 нүүр, Спираль)
-  const t1Name = 'Ширээний календарь А5 (Зөөлөн суурьтай 300гр, 26 нүүр, Спираль)';
+  // 2. Seed Template 1: Ширээний календар А5 (Зөөлөн суурьтай 300гр, 26 нүүр, Спираль)
+  const t1Name = 'Ширээний календар А5 (Зөөлөн суурьтай 300гр, 26 нүүр, Спираль)';
   const t1Data = {
     template_name: t1Name,
     category: 'Календар',
@@ -126,8 +126,8 @@ async function seedSoftCalendar() {
     console.log('Created template 1');
   }
 
-  // 3. Seed Template 2: Ханын календарь А3 (13 нүүр, 250гр матт, Спираль үдээстэй, Зөөлөн)
-  const t2Name = 'Ханын календарь А3 (13 нүүр, 250гр матт, Спираль үдээстэй, Зөөлөн)';
+  // 3. Seed Template 2: Ханын календар А3 (13 нүүр, 250гр матт, Спираль үдээстэй, Зөөлөн)
+  const t2Name = 'Ханын календар А3 (13 нүүр, 250гр матт, Спираль үдээстэй, Зөөлөн)';
   const t2Data = {
     template_name: t2Name,
     category: 'Календар',
