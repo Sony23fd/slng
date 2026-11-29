@@ -63,6 +63,9 @@ const prices = [
   // Кай цаас
   { category: 'Цаас', item_name: 'Кай цаас 250 A0 (889x1194)', unit_cost: 1300 },
 
+  // Хайрцагны цаас
+  { category: 'Цаас', item_name: 'Хайрцагны цаас 300гр A0 (889x1194)', unit_cost: 1430 },
+
   // Тусгай цааснууд (Солонгос)
   { category: 'Цаас', item_name: 'Тусгай цаас 157гр, Солонгос, А0 /900*1200/', unit_cost: 0 },
   { category: 'Цаас', item_name: 'Тусгай цаас 270гр, Солонгос, А0 /900*1200/', unit_cost: 0 },
@@ -105,6 +108,8 @@ const prices = [
   { category: 'Материал', item_name: 'Лидерин (хулдаасан артай)', unit_cost: 0 },
   { category: 'Материал', item_name: 'Лидерин (цаасан артай)', unit_cost: 0 },
   { category: 'Материал', item_name: 'Лидерин', unit_cost: 0 },
+  { category: 'Материал', item_name: 'Нуруу 7/16 0.5, Хятад, 7/16', unit_cost: 10 },
+  { category: 'Материал', item_name: 'Нуруу Хятад 5/16', unit_cost: 10 },
 ];
 
 interface OpSeedData {
