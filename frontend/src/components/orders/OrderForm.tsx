@@ -117,7 +117,10 @@ function normalizeBinding(bt?: string): string {
   if (!s) return '';
   if (s.includes('хөөсөн')) return 'Хатуу хавтастай';
   if (s.includes('хөндлөн')) return 'Хөндлөн хатуу хавтастай';
+  if (s.includes('хатуу суурь')) return 'Хатуу суурьтай';
+  if (s.includes('зөөлөн суурь')) return 'Зөөлөн суурьтай';
   if (s.includes('хатуу')) return 'Хатуу хавтастай';
+  if (s.includes('зөөлөн')) return 'Зөөлөн хавтастай';
   if (s.includes('супер')) return 'Супер хавтастай';
   if (s.includes('блок')) return 'Блокон оёо';
   if (s.includes('үдээс')) return 'Үдээстэй';
@@ -1763,13 +1766,17 @@ export default function OrderForm({ initialData, isEdit, orderId, isQuoteMode }:
     } else if (bt === 'Блокон оёо') {
       const sewingQty = Math.ceil(totalPages / 16) * totalQty;
       upsertOp('Блокон оёо', sewingQty > 0 ? sewingQty : totalQty, 'POST_PRESS', 'Утас блокон оёо');
-    } else if (bt === 'Спираль' || bt === 'Пүрштэй' || cat === 'Календар' || cat === 'Календарь') {
+    } else if (bt === 'Спираль' || bt === 'Пүрштэй' || cat === 'Календар' || cat === 'Календарь' || bt === 'Хатуу суурьтай' || bt === 'Зөөлөн суурьтай' || bt === 'Зөөлөн хавтастай') {
       removeOpIfNotManual('Үдээ');
       removeOpIfNotManual('Наалт');
       upsertOp('Спираль дарагч', totalQty, 'POST_PRESS', 'Төмөр спиралиар үдэх');
-      if (cat === 'Календар' || cat === 'Календарь' || mats.some((m: any) => getMaterialType(m.material_name, m.notes).type === 'cardboard')) {
+      const isHardBase = (bt === 'Хатуу суурьтай' || bt === 'Хатуу хавтастай') || (mats.some((m: any) => getMaterialType(m.material_name, m.notes).type === 'cardboard') && bt !== 'Зөөлөн суурьтай' && bt !== 'Зөөлөн хавтастай');
+      if (isHardBase) {
         const hcOpName = getHardcoverAuxiliarySpecs(size).opName;
         upsertOp(hcOpName, totalQty, 'POST_PRESS', `${size} хуанлийн картон суурь угсрах`);
+      } else {
+        removeOpIfNotManual('Хатуу хавтас');
+        removeOpIfNotManual('Суурь хийх');
       }
     }
 
@@ -2302,7 +2309,10 @@ export default function OrderForm({ initialData, isEdit, orderId, isQuoteMode }:
                   const coef = getCoatingCoefficient(chosenWidth);
                   rowSheets = Number((rowTotal * coef).toFixed(2));
                 } else if (aux.type === 'cardboard') {
-                  const isCalendar = formValues.category === 'Календар' || formValues.category === 'Календарь' || bt === 'Спираль';
+                  if (bt === 'Зөөлөн суурьтай' || bt === 'Зөөлөн хавтастай') {
+                    return;
+                  }
+                  const isCalendar = formValues.category === 'Календар' || formValues.category === 'Календарь' || bt === 'Спираль' || bt === 'Хатуу суурьтай';
                   rowDivideBy = isCalendar ? (specs.standCardboardDiv || 8) : specs.cardboardDiv;
                   rowBase = isCalendar ? curQty : curQty * 2;
                   rowPress = '1';
@@ -2319,6 +2329,9 @@ export default function OrderForm({ initialData, isEdit, orderId, isQuoteMode }:
                   rowPress = '—';
                   rowPrintSize = '';
                 } else if (aux.type === 'stand_lining') {
+                  if (bt === 'Зөөлөн суурьтай' || bt === 'Зөөлөн хавтастай') {
+                    return;
+                  }
                   const lDiv = specs.standLiningDiv || 7;
                   rowDivideBy = lDiv;
                   rowBase = curQty;
@@ -4949,7 +4962,190 @@ export default function OrderForm({ initialData, isEdit, orderId, isQuoteMode }:
                           }
                         });
 
-                        if (bt.includes('хатуу')) {
+                        const isCalendarCat = getValues('category') === 'Календар' || getValues('category') === 'Календарь';
+
+                        if (isCalendarCat) {
+                          if (bt === 'Хатуу суурьтай' || bt === 'Хатуу хавтастай') {
+                            const specs = getHardcoverAuxiliarySpecs(a7);
+                            const curMats = getValues('materials') || [];
+                            const cleanMats = curMats.filter((m: any) => {
+                              const name = (m.material_name || '').toLowerCase();
+                              const notes = (m.notes || '').toLowerCase();
+                              return !name.includes('хайрцаг') && !notes.includes('зөөлөн суурь');
+                            });
+
+                            const hasCardboard = cleanMats.some((m: any) => getMaterialType(m.material_name, m.notes).type === 'cardboard');
+                            if (!hasCardboard) {
+                              const cDiv = specs.standCardboardDiv || 8;
+                              cleanMats.push({
+                                material_name: 'Картон 2 A0 (889x1194)',
+                                size: 'A0',
+                                print_size: '',
+                                press_sheet: '1',
+                                base_qty: totalQ,
+                                extra_qty: 0,
+                                total_qty: totalQ,
+                                divide_by: cDiv,
+                                sheet_qty: Math.ceil(totalQ / cDiv),
+                                unit_cost: 6300,
+                                notes: `Суурийн картон (${cDiv}ш гарна)`,
+                                is_cover: false
+                              });
+                            }
+
+                            const hasWrapper = cleanMats.some((m: any) => (m.notes || '').includes('Суурийн цаас') || (m.notes || '').includes('Суурь'));
+                            if (!hasWrapper) {
+                              cleanMats.push({
+                                material_name: 'Мат цаас 157гр A0 (889x1194)',
+                                size: 'A0',
+                                print_size: 'A2',
+                                press_sheet: '1.0',
+                                base_qty: totalQ,
+                                extra_qty: 100,
+                                total_qty: totalQ + 100,
+                                divide_by: 4,
+                                sheet_qty: Math.ceil((totalQ + 100) / 4),
+                                unit_cost: 940,
+                                notes: 'Суурийн цаас (Матт 157гр)',
+                                is_cover: false
+                              });
+                            }
+
+                            const hasLining = cleanMats.some((m: any) => getMaterialType(m.material_name, m.notes).type === 'stand_lining');
+                            if (!hasLining) {
+                              const lDiv = specs.standLiningDiv || 7;
+                              cleanMats.push({
+                                material_name: 'Мат цаас 200гр A0 (889x1194)',
+                                size: 'A0',
+                                print_size: '',
+                                press_sheet: '—',
+                                base_qty: totalQ,
+                                extra_qty: 0,
+                                total_qty: totalQ,
+                                divide_by: lDiv,
+                                sheet_qty: Math.ceil(totalQ / lDiv),
+                                unit_cost: 1200,
+                                notes: 'Суурийн дотор цаас (Под)',
+                                is_cover: false
+                              });
+                            }
+
+                            const hasWire = cleanMats.some((m: any) => getMaterialType(m.material_name, m.notes).type === 'spiral_wire');
+                            if (!hasWire) {
+                              const loops = getSpiralLoops(a7);
+                              cleanMats.push({
+                                material_name: 'Нуруу Хятад 5/16',
+                                size: '',
+                                print_size: '',
+                                press_sheet: '—',
+                                base_qty: totalQ * loops,
+                                extra_qty: 0,
+                                total_qty: totalQ * loops,
+                                divide_by: 1,
+                                sheet_qty: totalQ * loops,
+                                unit_cost: 5,
+                                notes: `Спираль нуруу (${loops} нүх)`,
+                                is_cover: false
+                              });
+                            }
+
+                            setValue('materials', cleanMats);
+                            replaceMaterials(cleanMats);
+                          } else if (bt === 'Зөөлөн суурьтай') {
+                            const curMats = getValues('materials') || [];
+                            const cleanMats = curMats.filter((m: any) => {
+                              const aux = getMaterialType(m.material_name, m.notes);
+                              const notes = (m.notes || '').toLowerCase();
+                              const isStandAux = aux.type === 'cardboard' || aux.type === 'stand_lining' || notes.includes('суурийн цаас') || notes.includes('суурийн картон') || notes.includes('под');
+                              return !isStandAux;
+                            });
+
+                            const hasStand = cleanMats.some((m: any) => (m.material_name || '').includes('Хайрцаг') || (m.notes || '').includes('Зөөлөн суурь'));
+                            if (!hasStand) {
+                              cleanMats.push({
+                                material_name: 'Хайрцагны цаас 300гр A0 (889x1194)',
+                                size: 'A0',
+                                print_size: 'A2',
+                                press_sheet: '1.0',
+                                base_qty: totalQ,
+                                extra_qty: 100,
+                                total_qty: totalQ + 100,
+                                divide_by: 4,
+                                sheet_qty: Math.ceil((totalQ + 100) / 4),
+                                unit_cost: 1430,
+                                notes: 'Зөөлөн суурь (Хайрцагны цаас 300гр)',
+                                is_cover: false
+                              });
+                            }
+
+                            const hasWire = cleanMats.some((m: any) => getMaterialType(m.material_name, m.notes).type === 'spiral_wire');
+                            if (!hasWire) {
+                              const loops = getSpiralLoops(a7);
+                              cleanMats.push({
+                                material_name: 'Нуруу Хятад 5/16',
+                                size: '',
+                                print_size: '',
+                                press_sheet: '—',
+                                base_qty: totalQ * loops,
+                                extra_qty: 0,
+                                total_qty: totalQ * loops,
+                                divide_by: 1,
+                                sheet_qty: totalQ * loops,
+                                unit_cost: 5,
+                                notes: `Спираль нуруу (${loops} нүх)`,
+                                is_cover: false
+                              });
+                            }
+
+                            setValue('materials', cleanMats);
+                            replaceMaterials(cleanMats);
+
+                            const curOps = getValues('operations') || [];
+                            const cleanOps = curOps.filter((o: any) => !o.operation_name?.includes('Хатуу хавтас') && !o.operation_name?.includes('Суурь хийх'));
+                            if (cleanOps.length !== curOps.length) {
+                              setValue('operations', cleanOps);
+                              replaceOps(cleanOps);
+                            }
+                          } else if (bt === 'Зөөлөн хавтастай') {
+                            const curMats = getValues('materials') || [];
+                            const cleanMats = curMats.filter((m: any) => {
+                              const aux = getMaterialType(m.material_name, m.notes);
+                              const name = (m.material_name || '').toLowerCase();
+                              const notes = (m.notes || '').toLowerCase();
+                              const isStand = aux.type === 'cardboard' || aux.type === 'stand_lining' || name.includes('хайрцаг') || notes.includes('суурь');
+                              return !isStand;
+                            });
+
+                            const hasWire = cleanMats.some((m: any) => getMaterialType(m.material_name, m.notes).type === 'spiral_wire');
+                            if (!hasWire) {
+                              const loops = getSpiralLoops(a7);
+                              cleanMats.push({
+                                material_name: 'Нуруу 7/16 0.5, Хятад, 7/16',
+                                size: '',
+                                print_size: '',
+                                press_sheet: '—',
+                                base_qty: totalQ * loops,
+                                extra_qty: 0,
+                                total_qty: totalQ * loops,
+                                divide_by: 1,
+                                sheet_qty: totalQ * loops,
+                                unit_cost: 10,
+                                notes: `Спираль нуруу (${loops} нүх, өлгүүртэй)`,
+                                is_cover: false
+                              });
+                            }
+
+                            setValue('materials', cleanMats);
+                            replaceMaterials(cleanMats);
+
+                            const curOps = getValues('operations') || [];
+                            const cleanOps = curOps.filter((o: any) => !o.operation_name?.includes('Хатуу хавтас') && !o.operation_name?.includes('Суурь хийх'));
+                            if (cleanOps.length !== curOps.length) {
+                              setValue('operations', cleanOps);
+                              replaceOps(cleanOps);
+                            }
+                          }
+                        } else if (bt.includes('хатуу')) {
                           const isBFormat = a7.startsWith('B') || a7.startsWith('В');
                           const targetCoverName = isBFormat
                             ? 'Мат цаас 157гр B1 (889x1194)'
@@ -5069,12 +5265,27 @@ export default function OrderForm({ initialData, isEdit, orderId, isQuoteMode }:
                       }
                     })}>
                       <option value="">Сонгох...</option>
-                      <option value="Наалттай">Наалттай</option>
-                      <option value="Үдээстэй">Үдээстэй</option>
-                      <option value="Хатуу хавтастай">Хатуу хавтастай</option>
-                      <option value="Хөндлөн хатуу хавтастай">Хөндлөн хатуу хавтастай</option>
-                      <option value="Супер хавтастай">Супер хавтастай</option>
-                      <option value="Блокон оёо">Блокон оёо</option>
+                      {formValues.category === 'Календар' || formValues.category === 'Календарь' ? (
+                        <>
+                          <option value="Хатуу суурьтай">Хатуу суурьтай (Картон суурь + Спираль)</option>
+                          <option value="Зөөлөн суурьтай">Зөөлөн суурьтай (300гр суурь + Спираль)</option>
+                          <option value="Зөөлөн хавтастай">Зөөлөн хавтастай (Ханын өлгүүртэй спираль)</option>
+                          <option value="Спираль">Спираль</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value="Наалттай">Наалттай</option>
+                          <option value="Үдээстэй">Үдээстэй</option>
+                          <option value="Хатуу хавтастай">Хатуу хавтастай</option>
+                          <option value="Хөндлөн хатуу хавтастай">Хөндлөн хатуу хавтастай</option>
+                          <option value="Супер хавтастай">Супер хавтастай</option>
+                          <option value="Блокон оёо">Блокон оёо</option>
+                          <option value="Спираль">Спираль</option>
+                          <option value="Хатуу суурьтай">Хатуу суурьтай</option>
+                          <option value="Зөөлөн суурьтай">Зөөлөн суурьтай</option>
+                          <option value="Зөөлөн хавтастай">Зөөлөн хавтастай</option>
+                        </>
+                      )}
                     </select>
                   </div>
                 </div>
