@@ -1267,8 +1267,9 @@ export default function OrderForm({ initialData, isEdit, orderId, isQuoteMode }:
 
     // 3. Constants table (type: 'CATEGORY')
     if (groupedConstants['CATEGORY']) {
+      const OBSOLETE_CATEGORIES = new Set(['Календарь', 'Бланк', 'Түргэн хэвлэл Konica']);
       groupedConstants['CATEGORY'].forEach((c: any) => {
-        if (c?.value && !itemMap.has(c.value)) {
+        if (c?.value && !OBSOLETE_CATEGORIES.has(c.value) && !itemMap.has(c.value)) {
           itemMap.set(c.value, {
             value: c.value,
             label: c.value,
@@ -4438,7 +4439,7 @@ export default function OrderForm({ initialData, isEdit, orderId, isQuoteMode }:
                     {
                       key: 'carbonless_form',
                       label: '📑 Хортой маягт (A5)',
-                      finder: (t: any) => t.template_name?.includes('Хортой маягт') || (t.category === 'Маягт' && t.template_name?.includes('Хортой'))
+                      finder: (t: any) => t.category === 'Хортой маягт' || t.template_name?.includes('Хортой маягт')
                     },
                     {
                       key: 'konica_quick',
@@ -8491,7 +8492,7 @@ export default function OrderForm({ initialData, isEdit, orderId, isQuoteMode }:
                       {!isQuoteMode && orderId && (
                         <>
                           <button type="button" className="erp-btn erp-btn-ghost erp-btn-block" style={{ color: '#10b981', borderColor: '#10b981' }} onClick={async () => {
-                            const name = window.prompt("Бэлэн загвар болгож хадгалах нэрээ оруулна уу (Жишээ: А5 24-нүүр Ширээний календарь):");
+                            const name = window.prompt("Бэлэн загвар болгож хадгалах нэрээ оруулна уу (Жишээ: А5 24-нүүр Ширээний календар):");
                             if (!name) return;
                             try {
                               const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/templates/from-order/${orderId}`, {

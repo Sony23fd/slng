@@ -98,7 +98,7 @@ export default function TemplateCatalogModal({
     if (name.includes('супер')) return '🧥';
     if (binding.includes('хатуу') || name.includes('хатуу')) return '📖';
     if (name.includes('тор')) return '🛍️';
-    if (name.includes('календарь')) return '🗓️';
+    if (name.includes('календар')) return '🗓️';
     if (name.includes('брошур')) return '📄';
     if (name.includes('сэтгүүл')) return '📰';
     if (name.includes('флаер')) return '📑';
@@ -116,8 +116,8 @@ export default function TemplateCatalogModal({
     }
     if (name.includes('Тор')) return '4 хавтан';
     if (name.includes('Брошур')) return '8 хавтан';
-    if (name.includes('Ширээний Календарь')) return '12 хавтан';
-    if (name.includes('Ханын Календарь')) return '28 хавтан';
+    if (name.toLowerCase().includes('ширээний календар')) return '12 хавтан';
+    if (name.toLowerCase().includes('ханын календар')) return '28 хавтан';
     if (name.includes('Сэтгүүл')) return '36 хавтан';
     if (name.includes('Флаер')) return '4 хавтан';
     return null;

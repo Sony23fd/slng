@@ -1256,7 +1256,7 @@ export default function MonthlyReportPage() {
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '0.25rem' }}>Бэлгийн нэр төрөл:</label>
                 <input
                   type="text"
-                  placeholder="Жишээ: Календарь, Дурсгалын үзэг, Цүнх..."
+                  placeholder="Жишээ: Календар, Дурсгалын үзэг, Цүнх..."
                   value={giftItems}
                   onChange={(e) => setGiftItems(e.target.value)}
                   style={{ width: '100%', padding: '0.55rem', borderRadius: '0.375rem', border: '1px solid #cbd5e1', fontSize: '0.9rem' }}

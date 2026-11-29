@@ -14,6 +14,7 @@ export default function TemplatesPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState({ template_name: '', category: '', binding_type: '', size: '', cover_color: '', inner_color: '', total_pages: 0, needs_design: false, notes: '' });
   const [constants, setConstants] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
 
   useEffect(() => {
     if (user && user.role !== 'ADMIN' && user.role !== 'FINANCE') {
@@ -21,8 +22,20 @@ export default function TemplatesPage() {
     } else if (token) {
       fetchTemplates();
       fetchConstants();
+      fetchCategories();
     }
   }, [user, router, token]);
+
+  const fetchCategories = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/product-categories`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) setCategories(await res.json());
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const fetchTemplates = async () => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/templates`, {
@@ -105,7 +118,26 @@ export default function TemplatesPage() {
               <label className="label">Ангилал</label>
               <select value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="input">
                 <option value="">Сонгох...</option>
-                {groupedConstants['CATEGORY']?.map((c: any) => <option key={c.id} value={c.value}>{c.value}</option>)}
+                {(() => {
+                  if (categories && categories.length > 0) {
+                    const groups: Record<string, any[]> = {};
+                    categories.forEach(c => {
+                      const g = c.group_name || 'Бусад';
+                      if (!groups[g]) groups[g] = [];
+                      groups[g].push(c);
+                    });
+                    return Object.entries(groups).map(([groupName, items]) => (
+                      <optgroup key={groupName} label={groupName}>
+                        {items.map((c: any) => (
+                          <option key={c.id} value={c.name}>{c.name}</option>
+                        ))}
+                      </optgroup>
+                    ));
+                  }
+                  return (groupedConstants['CATEGORY'] || [])
+                    .filter((c: any) => !['Календарь', 'Бланк', 'Түргэн хэвлэл Konica'].includes(c.value))
+                    .map((c: any) => <option key={c.id} value={c.value}>{c.value}</option>);
+                })()}
               </select>
             </div>
             <div className="form-group">
